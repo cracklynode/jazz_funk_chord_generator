@@ -54,8 +54,15 @@
   * {
     @apply border-border;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground;
+  }
+  button,
+  a {
+    touch-action: manipulation;
   }
 }
 

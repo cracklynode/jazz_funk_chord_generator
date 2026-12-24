@@ -15,29 +15,29 @@ interface SongStructureDisplayProps {
 export default function SongStructureDisplay({ structure, mood }: SongStructureDisplayProps) {
   return (
     <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold flex items-center gap-2">
-            <Music2 size={24} />
+      <CardHeader className="p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-lg sm:text-xl font-bold flex items-center gap-2">
+            <Music2 size={22} className="shrink-0" />
             Song Structure
           </CardTitle>
-          <Badge variant="outline" className="text-sm">
+          <Badge variant="outline" className="text-xs sm:text-sm">
             {mood} Style
           </Badge>
         </div>
       </CardHeader>
       
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
         {/* Song Info */}
-        <div className="grid grid-cols-2 gap-4 p-3 bg-white rounded-lg">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 sm:gap-4 p-3 bg-white rounded-lg">
           <div className="flex items-center gap-2">
-            <Clock size={16} className="text-blue-600" />
+            <Clock size={16} className="text-blue-600 shrink-0" />
             <span className="text-sm">
               <span className="font-medium">Tempo:</span> {structure.tempo}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <BarChart3 size={16} className="text-blue-600" />
+            <BarChart3 size={16} className="text-blue-600 shrink-0" />
             <span className="text-sm">
               <span className="font-medium">Total:</span> {structure.totalMeasures} measures
             </span>
@@ -48,9 +48,9 @@ export default function SongStructureDisplay({ structure, mood }: SongStructureD
         <div className="space-y-3">
           {structure.sections.map((section, index) => (
             <Card key={index} className="bg-white border border-gray-200">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-bold text-lg text-gray-900">{section.name}</h3>
+              <CardContent className="p-3 sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="font-bold text-base sm:text-lg text-gray-900">{section.name}</h3>
                   <Badge variant="secondary" className="text-xs">
                     {section.measures} measures
                   </Badge>

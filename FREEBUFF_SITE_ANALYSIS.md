@@ -1,0 +1,77 @@
+# Freebuff Platform Suitability Analysis
+
+Date: 2026-12-24
+App: Jazz Funk Song Chord Progression Creator (`jazz_funk_creator/`)
+Target: Freebuff Sites (Cloudflare Worker, OpenNext build of Next.js)
+
+## Verdict
+
+**Suitable and deployed to preview.** The app is a single client-side page with no backend, no database, no auth and no secrets. It now meets the Freebuff Sites rules, builds for Workers, and runs on the preview environment.
+
+- Site: Jazz Funk Chord Generator
+- Site ID: `d3c1b49f-f0c0-48c5-959a-62ab4b3db384` (also saved in `site.json`)
+- Preview URL: https://jazz-funk-chord-generator-jmtzel-preview.freebuff.site
+- Production URL (not deployed yet): https://jazz-funk-chord-generator-jmtzel.freebuff.site
+
+## Current state of the app
+
+| Area | Status |
+| --- | --- |
+| Server runtime | None. No API routes, server actions or middleware. Good. |
+| Data | None stored. All data is hard-coded in `lib/music-theory.ts`. Good. |
+| Auth / secrets | None needed. Good. |
+| PDF export | Client-side `jsPDF` in `lib/pdf-generator.ts`. Works in the browser. Good. |
+| Fonts / images | `next/font/google` Inter and `images.unoptimized: true`. No runtime image service needed. Good. |
+| Versions | Next.js 16.4.6, React 19.3.1, React DOM 19.3.1, TypeScript 5.9, ESLint 9. Good. |
+| Lint | `npm run lint` runs `eslint .` with `eslint.config.mjs` (flat config, `eslint-config-next` 16.4.6). 0 errors, 10 warnings. Good. |
+| Build | `npm run build` uses Turbopack and passes. The app has one static route, `/`. Good. |
+| Mobile | Checked at 320 to 414 px wide. No horizontal scroll. Tap targets are at least 44 px tall. Selection cards are real buttons. Good. |
+
+## What changed on 2026-12-24
+
+1. **Upgraded Next.js and React.** Next.js 14.2.28 / React 18.2.0 became Next.js 16.4.6 / React 19.3.1. Removed `@next/swc-wasm-nodejs`. Replaced `zod` 3 with `zod` 4 (needed by the ESLint plugin). Added `"engines": { "node": ">=20.9.0" }`.
+2. **Replaced `next lint`.** Next.js 16 removed `next lint`. The `lint` script is now `eslint .`.
+3. **Removed `output: 'export'` and `outputFileTracingRoot` from `next.config.js`.** The Freebuff Sites build uses OpenNext, which needs the normal Next.js server build in `.next/standalone`. Static export and a parent tracing root both break that build.
+4. **Mobile layout fixes.** Stepper fits on small screens, no duplicate headings, lead sheet header and chord chart stack on a phone, buttons are easier to tap.
+5. **Prepared for Freebuff Sites.** `sites_setup {action:"prepare_next", projectDirectory:"jazz_funk_creator"}` created `freebuff.open-next.config.ts`, `freebuff.wrangler.jsonc` and `freebuff-sites-build/`. Those are generated files; do not edit them by hand.
+
+## Important version constraint
+
+`prepare_next` installs `@opennextjs/cloudflare` 1.20.12 and `wrangler` 4.148.0, and it resets those entries in `package.json` on each run. Adapter 1.20.12 fails on Next.js 16.5: the Worker builds, but every request returns 500 with `ReferenceError: e is not defined` in `load-manifest.external.js`. Adapter 1.21 fixes this, but Freebuff does not use it.
+
+Therefore Next.js is pinned to **16.4.6** (the newest 16.4 release). Do not run `npm install next@latest` or allow a caret range on `next`. Next.js 16.4.6 is above the Freebuff minimum of 16.4.1 and works with adapter 1.20.12.
+
+## How to build and deploy again
+
+Run from the repo root:
+
+1. `sites_setup {action:"prepare_next", projectDirectory:"jazz_funk_creator"}`
+2. `sites {action:"deploy", siteId:"d3c1b49f-f0c0-48c5-959a-62ab4b3db384", environment:"preview", manifestPath:"jazz_funk_creator/freebuff-sites-build/manifest.json", requestId:"<new id>"}`
+3. Check with `sites {action:"inspect"}` that `published` is true.
+
+To test before deploy, run from `jazz_funk_creator/`:
+
+```bash
+npx wrangler dev --config freebuff.wrangler.jsonc --port 8791 --ip 127.0.0.1
+```
+
+Use a new `requestId` for each deploy. Production stays unpublished until the user says yes.
+
+## Remaining gaps (not hosting blockers)
+
+- **Unused dependencies.** `package.json` still lists many packages the app never imports: most Radix primitives, `formik`, `yup`, `react-hook-form`, `@hookform/resolvers`, `@tanstack/react-query`, `framer-motion`, `embla-carousel-react`, `react-select`, `react-datepicker`, `react-day-picker`, `date-fns`, `dayjs`, `cmdk`, `vaul`, `sonner`, `react-hot-toast`, `cookie`, `dotenv`, `lodash`, `webpack`, and others. `components/ui/` has about 50 primitives; the app uses only a few. Pruning reduces install time, bundle size and upgrade breakage.
+- **Old deploy files.** `.github/workflows/nextjs.yml` and `jazz_funk_creator/Dockerfile` expect a static `out/` folder. With `output: 'export'` removed, they no longer match the build. Update or remove them if GitHub Pages or Cloud Run is still wanted. The old `jazz_funk_creator/out/` folder in the workspace is stale.
+- **`tsconfig.tsbuildinfo`** is tracked. Add `*.tsbuildinfo` to `.gitignore` and untrack it.
+- **`lib/types.ts`** is leftover expense template code (`Expense`, `EXPENSE_CATEGORIES`). Nothing imports it. Safe to delete.
+- **Missing chord voicings.** Several mood progressions use chords with no entry in `CHORD_VOICINGS`; those chords appear in the chart but have no voicing card. Examples: `Bbmaj9#11`, `A7alt`, `F#m11`, `Bbsus4`, `Csus4`, `Bbm9`, `Eb13`, `Bbmaj9`, `Bmaj9`, `F#sus2`, `E13sus4`, `C#sus4`, `Ebsus4`, `Absus2`, `G#m11b5`, `C#7alt`, `Ab13#11`.
+- **No `README.md`.** Optional.
+- **"Song inspiration" input** from the product brief is not implemented. Out of scope.
+
+## What was checked
+
+- `npm run lint`: passes, 0 errors, 10 unused-variable warnings.
+- `npm run build`: passes with Next.js 16.4.6 and Turbopack.
+- Local Worker (`wrangler dev` with `freebuff.wrangler.jsonc`): `/` returns 200, a JS chunk returns 200, a missing path returns 404.
+- Preview deploy: state `succeeded`, `published: true`. The preview URL returns 200.
+- Preview in a browser at 390 px wide: mood, skill and results screens work through the full flow. No page errors, no console errors, no horizontal scroll. The PDF download button was not clicked in this check.
+- Not checked: real iOS or Android devices, production deployment, sign-in (not needed).

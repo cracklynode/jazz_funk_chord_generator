@@ -32,16 +32,16 @@ export default function ChordDisplay({ chordName, voicing }: ChordDisplayProps) 
 
   return (
     <Card className="hover:shadow-lg transition-shadow duration-200">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-bold">{voicing.name}</CardTitle>
+      <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-base sm:text-lg font-bold">{voicing.name}</CardTitle>
           <Badge className={`text-xs ${difficultyColors[voicing.difficulty]}`}>
             {voicing.difficulty}
           </Badge>
         </div>
       </CardHeader>
       
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
         {/* Notes */}
         <div>
           <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
@@ -82,11 +82,11 @@ export default function ChordDisplay({ chordName, voicing }: ChordDisplayProps) 
             Guitar
           </h4>
           <div className="bg-gray-50 rounded-lg p-3 space-y-2">
-            <div className="text-sm">
+            <div className="text-sm break-words">
               <span className="font-medium">Frets:</span>
               <span className="font-mono ml-2">{voicing.guitarFingering.frets.join('-')}</span>
             </div>
-            <div className="text-sm">
+            <div className="text-sm break-words">
               <span className="font-medium">Strings:</span>
               <span className="ml-2">{voicing.guitarFingering.strings.join(', ')}</span>
             </div>

@@ -45,28 +45,29 @@ export default function SkillLevelSelector({ selectedLevel, onLevelSelect }: Ski
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Select Your Skill Level</h2>
-        <p className="text-gray-600">This determines the complexity of chord voicings and fingerings</p>
+        <p className="text-sm sm:text-base text-gray-600">This determines the complexity of chord voicings and fingerings</p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-3 gap-3 sm:gap-4">
         {skillLevels.map((level) => {
           const IconComponent = level.icon;
           const isSelected = selectedLevel === level.id;
 
           return (
-            <Card
+            <button
               key={level.id}
-              className={`cursor-pointer transition-all duration-200 hover:shadow-lg transform hover:scale-105 ${
+              type="button"
+              aria-pressed={isSelected}
+              className={`w-full rounded-lg border bg-card text-card-foreground shadow-sm text-left cursor-pointer transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 isSelected
-                  ? 'ring-2 ring-blue-500 bg-blue-50 shadow-lg scale-105'
-                  : 'hover:bg-gray-50'
+                  ? 'ring-2 ring-blue-500 bg-blue-50 shadow-lg'
+                  : 'bg-white sm:hover:bg-gray-50 sm:hover:shadow-lg sm:hover:scale-[1.03]'
               }`}
               onClick={() => onLevelSelect(level.id)}
             >
-              <CardContent className="p-6 text-center">
-                <div className={`w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-white ${level.color}`}>
-                  <IconComponent size={32} />
+              <div className="p-4 sm:p-6 text-center">
+                <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-full mx-auto mb-3 sm:mb-4 flex items-center justify-center text-white ${level.color}`}>
+                  <IconComponent size={28} />
                 </div>
                 
                 <div className="flex items-center justify-center gap-2 mb-2">
@@ -84,8 +85,8 @@ export default function SkillLevelSelector({ selectedLevel, onLevelSelect }: Ski
                     <p className="text-xs text-blue-700 font-medium">Selected Level</p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </button>
           );
         })}
       </div>

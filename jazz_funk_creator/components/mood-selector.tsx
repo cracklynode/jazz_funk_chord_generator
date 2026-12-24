@@ -3,7 +3,6 @@
 
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { MoodData, JAZZ_FUNK_MOODS } from '@/lib/music-theory';
 import { Music, Sparkles, Waves, Zap, Star, Heart, Cloud, Flame, Moon, Sun } from 'lucide-react';
 
@@ -12,7 +11,7 @@ interface MoodSelectorProps {
   onMoodSelect: (mood: MoodData) => void;
 }
 
-const moodIcons: Record<string, React.ComponentType<any>> = {
+const moodIcons: Record<string, React.ComponentType<{ size?: number }>> = {
   groovy: Music,
   uplifting: Sun,
   mellow: Waves,
@@ -29,26 +28,27 @@ export default function MoodSelector({ selectedMood, onMoodSelect }: MoodSelecto
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Choose Your Mood</h2>
-        <p className="text-gray-600">Select the emotional vibe for your Jazz Funk composition</p>
+        <p className="text-sm sm:text-base text-gray-600">Select the emotional vibe for your Jazz Funk composition</p>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         {JAZZ_FUNK_MOODS.map((mood) => {
           const IconComponent = moodIcons[mood.id] || Music;
           const isSelected = selectedMood?.id === mood.id;
 
           return (
-            <Card
+            <button
               key={mood.id}
-              className={`cursor-pointer transition-all duration-200 hover:shadow-lg transform hover:scale-105 ${
+              type="button"
+              aria-pressed={isSelected}
+              className={`w-full rounded-lg border bg-card text-card-foreground shadow-sm text-left cursor-pointer transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 isSelected
-                  ? 'ring-2 ring-blue-500 bg-blue-50 shadow-lg scale-105'
-                  : 'hover:bg-gray-50'
+                  ? 'ring-2 ring-blue-500 bg-blue-50 shadow-lg'
+                  : 'bg-white sm:hover:bg-gray-50 sm:hover:shadow-lg sm:hover:scale-[1.03]'
               }`}
               onClick={() => onMoodSelect(mood)}
             >
-              <CardContent className="p-4 text-center">
+              <div className="p-3 sm:p-4 text-center">
                 <div
                   className="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center text-white"
                   style={{ backgroundColor: mood.color }}
@@ -60,8 +60,8 @@ export default function MoodSelector({ selectedMood, onMoodSelect }: MoodSelecto
                 <div className="text-xs text-gray-500">
                   {mood.tempo}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </button>
           );
         })}
       </div>
