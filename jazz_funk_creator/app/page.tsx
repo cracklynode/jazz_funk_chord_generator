@@ -108,20 +108,20 @@ export default function Home() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                <Music className="w-6 h-6 text-white" />
+        <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                <Music className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">Jazz Funk Creator</h1>
-                <p className="text-sm text-gray-600">Professional chord progression generator</p>
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">Jazz Funk Creator</h1>
+                <p className="text-xs sm:text-sm text-gray-600 truncate sm:whitespace-normal">Professional chord progression generator</p>
               </div>
             </div>
             
             {currentStep === 'results' && (
-              <Button onClick={resetGenerator} variant="outline" className="flex items-center gap-2">
+              <Button onClick={resetGenerator} variant="outline" className="flex items-center gap-2 h-11 shrink-0">
                 <RefreshCw size={16} />
                 New Song
               </Button>
@@ -131,8 +131,8 @@ export default function Home() {
       </header>
 
       {/* Progress Indicator */}
-      <div className="max-w-6xl mx-auto px-4 py-6">
-        <div className="flex items-center justify-center gap-4 mb-8">
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+        <div className="flex items-center justify-center gap-2 sm:gap-4 mb-6 sm:mb-8">
           {[
             { key: 'mood', label: 'Mood', icon: Music },
             { key: 'skill', label: 'Skill', icon: Sparkles },
@@ -148,20 +148,20 @@ export default function Home() {
               (step.key === 'results' && songStructure);
 
             return (
-              <div key={step.key} className="flex items-center gap-4">
+              <div key={step.key} className="flex items-center gap-1.5 sm:gap-4">
                 <div className={`
-                  w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all
+                  w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full flex items-center justify-center text-sm font-medium transition-all
                   ${isActive ? 'bg-blue-600 text-white ring-4 ring-blue-100' : 
                     isCompleted ? 'bg-green-600 text-white' : 
                     isEnabled ? 'bg-gray-200 text-gray-700' : 'bg-gray-100 text-gray-400'}
                 `}>
                   <step.icon size={16} />
                 </div>
-                <span className={`text-sm font-medium ${isActive ? 'text-blue-600' : isCompleted ? 'text-green-600' : 'text-gray-500'}`}>
+                <span className={`text-xs sm:text-sm font-medium ${isActive ? 'inline' : 'hidden min-[350px]:inline'} ${isActive ? 'text-blue-600' : isCompleted ? 'text-green-600' : 'text-gray-500'}`}>
                   {step.label}
                 </span>
                 {index < 3 && (
-                  <ArrowRight size={16} className="text-gray-300" />
+                  <ArrowRight size={16} className="text-gray-300 hidden sm:block" />
                 )}
               </div>
             );
@@ -172,12 +172,12 @@ export default function Home() {
         <div className="max-w-4xl mx-auto">
           <Card className="shadow-lg border-0 bg-white/90 backdrop-blur-sm">
             <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-bold text-gray-900">
+              <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900">
                 {getStepTitle()}
               </CardTitle>
             </CardHeader>
             
-            <CardContent className="p-8">
+            <CardContent className="p-4 sm:p-8">
               {currentStep === 'mood' && (
                 <div className="space-y-6">
                   <MoodSelector 
@@ -211,7 +211,7 @@ export default function Home() {
                     <Button 
                       onClick={() => setCurrentStep('mood')}
                       variant="outline"
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 h-11"
                     >
                       Back
                     </Button>
@@ -290,8 +290,8 @@ export default function Home() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-gray-50 border-t border-gray-200 mt-16">
-        <div className="max-w-6xl mx-auto px-4 py-8">
+      <footer className="bg-gray-50 border-t border-gray-200 mt-8 sm:mt-16">
+        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
           <div className="text-center">
             <p className="text-sm text-gray-600">
               Jazz Funk Song Chord Progression Creator - Generate authentic Jazz Funk compositions with detailed chord voicings and fingerings
