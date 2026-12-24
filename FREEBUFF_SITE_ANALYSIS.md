@@ -26,6 +26,7 @@ Target: Freebuff Sites (Cloudflare Worker, OpenNext build of Next.js)
 | Lint | `npm run lint` runs `eslint .` with `eslint.config.mjs` (flat config, `eslint-config-next` 16.4.6). 0 errors, 10 warnings. Good. |
 | Build | `npm run build` uses Turbopack and passes. The app has one static route, `/`. Good. |
 | Mobile | Checked at 320 to 414 px wide. No horizontal scroll. Tap targets are at least 44 px tall. Selection cards are real buttons. Good. |
+| PWA / install | `public/manifest.webmanifest` (standalone, 192 and 512 icons, maskable 512 icon), `public/sw.js` (offline app shell), `components/pwa-register.tsx`, theme colour `#2563eb`, Apple touch icon and meta tags. Good. |
 
 ## What changed on 2026-12-24
 
@@ -34,6 +35,7 @@ Target: Freebuff Sites (Cloudflare Worker, OpenNext build of Next.js)
 3. **Removed `output: 'export'` and `outputFileTracingRoot` from `next.config.js`.** The Freebuff Sites build uses OpenNext, which needs the normal Next.js server build in `.next/standalone`. Static export and a parent tracing root both break that build.
 4. **Mobile layout fixes.** Stepper fits on small screens, no duplicate headings, lead sheet header and chord chart stack on a phone, buttons are easier to tap.
 5. **Prepared for Freebuff Sites.** `sites_setup {action:"prepare_next", projectDirectory:"jazz_funk_creator"}` created `freebuff.open-next.config.ts`, `freebuff.wrangler.jsonc` and `freebuff-sites-build/`. Those are generated files; do not edit them by hand.
+6. **Added PWA support.** App manifest (`public/manifest.webmanifest`), home-screen icons in `public/icons/`, theme colour and meta tags in `app/layout.tsx`, and an offline service worker (`public/sw.js`) registered by `components/pwa-register.tsx`. Bump the `CACHE` name in `public/sw.js` when the app changes so old cached files are dropped.
 
 ## Important version constraint
 
@@ -60,7 +62,7 @@ Use a new `requestId` for each deploy. Production stays unpublished until the us
 ## Remaining gaps (not hosting blockers)
 
 - **Unused dependencies.** `package.json` still lists many packages the app never imports: most Radix primitives, `formik`, `yup`, `react-hook-form`, `@hookform/resolvers`, `@tanstack/react-query`, `framer-motion`, `embla-carousel-react`, `react-select`, `react-datepicker`, `react-day-picker`, `date-fns`, `dayjs`, `cmdk`, `vaul`, `sonner`, `react-hot-toast`, `cookie`, `dotenv`, `lodash`, `webpack`, and others. `components/ui/` has about 50 primitives; the app uses only a few. Pruning reduces install time, bundle size and upgrade breakage.
-- **Old deploy files.** `.github/workflows/nextjs.yml` and `jazz_funk_creator/Dockerfile` expect a static `out/` folder. With `output: 'export'` removed, they no longer match the build. Update or remove them if GitHub Pages or Cloud Run is still wanted. The old `jazz_funk_creator/out/` folder in the workspace is stale.
+- **Old deploy files are removed.** The GitHub Pages workflow (`.github/workflows/nextjs.yml`), `jazz_funk_creator/Dockerfile` and `jazz_funk_creator/.gcloudignore` expected a static `out/` folder and no longer matched the build. They were deleted. Freebuff Sites is the only deploy target. The old `jazz_funk_creator/out/` folder may still exist locally; it is stale and gitignored.
 - **`tsconfig.tsbuildinfo`** is tracked. Add `*.tsbuildinfo` to `.gitignore` and untrack it.
 - **`lib/types.ts`** is leftover expense template code (`Expense`, `EXPENSE_CATEGORIES`). Nothing imports it. Safe to delete.
 - **Missing chord voicings.** Several mood progressions use chords with no entry in `CHORD_VOICINGS`; those chords appear in the chart but have no voicing card. Examples: `Bbmaj9#11`, `A7alt`, `F#m11`, `Bbsus4`, `Csus4`, `Bbm9`, `Eb13`, `Bbmaj9`, `Bmaj9`, `F#sus2`, `E13sus4`, `C#sus4`, `Ebsus4`, `Absus2`, `G#m11b5`, `C#7alt`, `Ab13#11`.
@@ -73,5 +75,9 @@ Use a new `requestId` for each deploy. Production stays unpublished until the us
 - `npm run build`: passes with Next.js 16.4.6 and Turbopack.
 - Local Worker (`wrangler dev` with `freebuff.wrangler.jsonc`): `/` returns 200, a JS chunk returns 200, a missing path returns 404.
 - Preview deploy: state `succeeded`, `published: true`. The preview URL returns 200.
-- Preview in a browser at 390 px wide: mood, skill and results screens work through the full flow. No page errors, no console errors, no horizontal scroll. The PDF download button was not clicked in this check.
-- Not checked: real iOS or Android devices, production deployment, sign-in (not needed).
+- Production deploy: state `succeeded`, `published: true`, home page returns 200.
+- Preview in a browser at 390 px wide: mood, skill and results screens work through the full flow. No page errors, no console errors, no horizontal scroll.
+- PDF download on the production site in a browser at 390 px wide: the button creates `jazz-funk-leadsheet-groovy-<timestamp>.pdf`. The file is a valid 3-page PDF (`%PDF-1.3`, 12 KB, ends with `%%EOF`) with the title, mood, skill level, tempo, song structure, chords and voicings. A copy from that test is at `lead-sheet-test.pdf`.
+- PWA on production: `/manifest.webmanifest` (200, `application/manifest+json`), `/sw.js` (200, `text/javascript`) and all four icons (200, `image/png`). HTML has the manifest link, `theme-color`, `mobile-web-app-capable`, `apple-mobile-web-app-capable` and `apple-touch-icon`.
+- Offline test (preview and production, 390 px wide): after the first visit the service worker controls the page. With the network set to offline, a new fetch fails, but the page reloads from the cache, shows the mood screen, and the mood selection still works.
+- Not checked: real iOS or Android devices, the browser's own install prompt, sign-in (not needed).
