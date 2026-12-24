@@ -26,6 +26,7 @@ Target: Freebuff Sites (Cloudflare Worker, OpenNext build of Next.js)
 | Lint | `npm run lint` runs `eslint .` with `eslint.config.mjs` (flat config, `eslint-config-next` 16.4.6). 0 errors, 10 warnings. Good. |
 | Build | `npm run build` uses Turbopack and passes. The app has one static route, `/`. Good. |
 | Mobile | Checked at 320 to 414 px wide. No horizontal scroll. Tap targets are at least 44 px tall. Selection cards are real buttons. Good. |
+| PWA / install | `public/manifest.webmanifest` (standalone, 192 and 512 icons, maskable 512 icon), `public/sw.js` (offline app shell), `components/pwa-register.tsx`, theme colour `#2563eb`, Apple touch icon and meta tags. Good. |
 
 ## What changed on 2026-12-24
 
@@ -34,6 +35,7 @@ Target: Freebuff Sites (Cloudflare Worker, OpenNext build of Next.js)
 3. **Removed `output: 'export'` and `outputFileTracingRoot` from `next.config.js`.** The Freebuff Sites build uses OpenNext, which needs the normal Next.js server build in `.next/standalone`. Static export and a parent tracing root both break that build.
 4. **Mobile layout fixes.** Stepper fits on small screens, no duplicate headings, lead sheet header and chord chart stack on a phone, buttons are easier to tap.
 5. **Prepared for Freebuff Sites.** `sites_setup {action:"prepare_next", projectDirectory:"jazz_funk_creator"}` created `freebuff.open-next.config.ts`, `freebuff.wrangler.jsonc` and `freebuff-sites-build/`. Those are generated files; do not edit them by hand.
+6. **Added PWA support.** App manifest (`public/manifest.webmanifest`), home-screen icons in `public/icons/`, theme colour and meta tags in `app/layout.tsx`, and an offline service worker (`public/sw.js`) registered by `components/pwa-register.tsx`. Bump the `CACHE` name in `public/sw.js` when the app changes so old cached files are dropped.
 
 ## Important version constraint
 
@@ -76,4 +78,6 @@ Use a new `requestId` for each deploy. Production stays unpublished until the us
 - Production deploy: state `succeeded`, `published: true`, home page returns 200.
 - Preview in a browser at 390 px wide: mood, skill and results screens work through the full flow. No page errors, no console errors, no horizontal scroll.
 - PDF download on the production site in a browser at 390 px wide: the button creates `jazz-funk-leadsheet-groovy-<timestamp>.pdf`. The file is a valid 3-page PDF (`%PDF-1.3`, 12 KB, ends with `%%EOF`) with the title, mood, skill level, tempo, song structure, chords and voicings. A copy from that test is at `lead-sheet-test.pdf`.
-- Not checked: real iOS or Android devices, sign-in (not needed).
+- PWA on production: `/manifest.webmanifest` (200, `application/manifest+json`), `/sw.js` (200, `text/javascript`) and all four icons (200, `image/png`). HTML has the manifest link, `theme-color`, `mobile-web-app-capable`, `apple-mobile-web-app-capable` and `apple-touch-icon`.
+- Offline test (preview and production, 390 px wide): after the first visit the service worker controls the page. With the network set to offline, a new fetch fails, but the page reloads from the cache, shows the mood screen, and the mood selection still works.
+- Not checked: real iOS or Android devices, the browser's own install prompt, sign-in (not needed).

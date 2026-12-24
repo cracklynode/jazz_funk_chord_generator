@@ -19,6 +19,10 @@ jazz_funk_creator/
   app/layout.tsx            Metadata, Inter font, ThemeProvider
   app/globals.css           Tailwind layers and theme CSS variables
   components/               Feature components (mood-selector, chord-display, ...)
+  components/pwa-register.tsx  Registers the service worker on load
+  public/manifest.webmanifest  PWA manifest (standalone, icons, theme colour)
+  public/sw.js              Service worker: caches the app shell for offline use
+  public/icons/             App icons (192, 512, maskable 512, Apple touch 180)
   components/ui/            shadcn/ui primitives (many are unused)
   lib/music-theory.ts       Mood data, chord voicing database, progression generator
   lib/pdf-generator.ts      Client-side lead sheet PDF (jsPDF)
@@ -40,6 +44,7 @@ Hosting is Freebuff Sites only. The old GitHub Pages workflow and Dockerfile wer
 - Mood progressions reference chords that are not in `CHORD_VOICINGS` (for example `Bbmaj9#11`, `A7alt`, `Csus4`, `Bbm9`, `Bbmaj9`). Missing voicings are silently skipped in the results grid. Add voicings to `CHORD_VOICINGS` if you add chords to a mood.
 - `generateIntroProgression()` can emit `Bbsus4` and `Csus4`, which have no voicing entries yet.
 - PDF export is generated client-side with `jsPDF`; it does not need a server.
+- PWA: `public/manifest.webmanifest` and `public/sw.js` make the app installable on Android and usable offline. The service worker caches the app shell (`/`) and static assets on first visit. Bump the `CACHE` name in `public/sw.js` when the app changes. `theme_color` is `#2563eb` and `background_color` is `#eef2ff`.
 
 ## Conventions
 
