@@ -60,7 +60,7 @@ Use a new `requestId` for each deploy. Production stays unpublished until the us
 ## Remaining gaps (not hosting blockers)
 
 - **Unused dependencies.** `package.json` still lists many packages the app never imports: most Radix primitives, `formik`, `yup`, `react-hook-form`, `@hookform/resolvers`, `@tanstack/react-query`, `framer-motion`, `embla-carousel-react`, `react-select`, `react-datepicker`, `react-day-picker`, `date-fns`, `dayjs`, `cmdk`, `vaul`, `sonner`, `react-hot-toast`, `cookie`, `dotenv`, `lodash`, `webpack`, and others. `components/ui/` has about 50 primitives; the app uses only a few. Pruning reduces install time, bundle size and upgrade breakage.
-- **Old deploy files.** `.github/workflows/nextjs.yml` and `jazz_funk_creator/Dockerfile` expect a static `out/` folder. With `output: 'export'` removed, they no longer match the build. Update or remove them if GitHub Pages or Cloud Run is still wanted. The old `jazz_funk_creator/out/` folder in the workspace is stale.
+- **Old deploy files are removed.** The GitHub Pages workflow (`.github/workflows/nextjs.yml`), `jazz_funk_creator/Dockerfile` and `jazz_funk_creator/.gcloudignore` expected a static `out/` folder and no longer matched the build. They were deleted. Freebuff Sites is the only deploy target. The old `jazz_funk_creator/out/` folder may still exist locally; it is stale and gitignored.
 - **`tsconfig.tsbuildinfo`** is tracked. Add `*.tsbuildinfo` to `.gitignore` and untrack it.
 - **`lib/types.ts`** is leftover expense template code (`Expense`, `EXPENSE_CATEGORIES`). Nothing imports it. Safe to delete.
 - **Missing chord voicings.** Several mood progressions use chords with no entry in `CHORD_VOICINGS`; those chords appear in the chart but have no voicing card. Examples: `Bbmaj9#11`, `A7alt`, `F#m11`, `Bbsus4`, `Csus4`, `Bbm9`, `Eb13`, `Bbmaj9`, `Bmaj9`, `F#sus2`, `E13sus4`, `C#sus4`, `Ebsus4`, `Absus2`, `G#m11b5`, `C#7alt`, `Ab13#11`.
@@ -73,5 +73,7 @@ Use a new `requestId` for each deploy. Production stays unpublished until the us
 - `npm run build`: passes with Next.js 16.4.6 and Turbopack.
 - Local Worker (`wrangler dev` with `freebuff.wrangler.jsonc`): `/` returns 200, a JS chunk returns 200, a missing path returns 404.
 - Preview deploy: state `succeeded`, `published: true`. The preview URL returns 200.
-- Preview in a browser at 390 px wide: mood, skill and results screens work through the full flow. No page errors, no console errors, no horizontal scroll. The PDF download button was not clicked in this check.
-- Not checked: real iOS or Android devices, production deployment, sign-in (not needed).
+- Production deploy: state `succeeded`, `published: true`, home page returns 200.
+- Preview in a browser at 390 px wide: mood, skill and results screens work through the full flow. No page errors, no console errors, no horizontal scroll.
+- PDF download on the production site in a browser at 390 px wide: the button creates `jazz-funk-leadsheet-groovy-<timestamp>.pdf`. The file is a valid 3-page PDF (`%PDF-1.3`, 12 KB, ends with `%%EOF`) with the title, mood, skill level, tempo, song structure, chords and voicings. A copy from that test is at `lead-sheet-test.pdf`.
+- Not checked: real iOS or Android devices, sign-in (not needed).
